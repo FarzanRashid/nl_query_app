@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customers Table</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding-bottom: 120px; /* give space for fixed chat box */
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 8px;
+        }
+
+        /* Sticky chat container */
+        #chat-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #f2f2f2;
+            border-top: 1px solid #ccc;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        #chat-box {
+            width: 100%;
+            height: 60px;
+            padding: 5px;
+            resize: none;
+        }
+
+        #ask-btn {
+            margin-top: 5px;
+            padding: 8px 12px;
+            align-self: flex-end;
+        }
+
+        #response {
+            margin-top: 10px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            background: white;
+            min-height: 40px;
+        }
+
+        /* Optional: make table scrollable if very long */
+        .table-container {
+            max-height: calc(100vh - 140px); /* viewport height minus chat */
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Customers</h1>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>Name</th><th>Email</th><th>Total Purchases</th><th>Total Amount</th><th>Last Purchase Date</th><th>City</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>{{ customer.id }}</td>
+                    <td>{{ customer.name }}</td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.total_purchases }}</td>
+                    <td>{{ customer.total_amount }}</td>
+                    <td>{{ customer.last_purchase_date }}</td>
+                    <td>{{ customer.city }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Sticky Chatbot section -->
+    <div id="chat-container" style="
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50%;
+        background: #f2f2f2;
+        border: 1px solid #ccc;
+        border-radius: 15px;
+        padding: 15px;
+        box-sizing: border-box;
+        z-index: 1000;
+        ">
+        <div style="position: relative; width: 100%;">
+            <textarea id="chat-box"
+                  placeholder="Type your question here..."
+                  style="
+                      width: 100%;
+                      height: 60px;
+                      padding: 10px 80px 10px 15px;
+                      box-sizing: border-box;
+                      resize: none;
+                      border-radius: 30px;
+                      border: 1px solid #ccc;
+                      font-size: 16px;
+                  "></textarea>
+            <button id="ask-btn"
+                style="
+                    position: absolute;
+                    right: 10px;
+                    top: 40%;
+                    transform: translateY(-50%);
+                    height: 40px;
+                    padding: 0 20px;
+                    border-radius: 20px;
+                    border: none;
+                    background-color: #4CAF50;
+                    color: white;
+                    cursor: pointer;
+                ">
+            Ask
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        const askBtn = document.getElementById('ask-btn');
+        askBtn.addEventListener('click', async () => {
+            const question = document.getElementById('chat-box').value;
+
+            if(!question) return;
+            const res = await fetch('/ask/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({question})
+            });
+            const data = await res.json();
+
+            if(data.redirect) {
+                window.location.href = data.redirect;
+            }
+        });
+        chatBox.addEventListener('keydown', async (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // prevent newline if it's a textarea
+                askBtn.click();         // simulate button click
+            }
+        });
+    </script>
+</body>
+</html>
